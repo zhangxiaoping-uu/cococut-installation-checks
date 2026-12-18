@@ -15,7 +15,7 @@ const cdnAddresses=candidate.verifiedCdnIPv4||[];assert.ok(cdnAddresses.length<=
 const directCdn=(url,options,address)=>new Promise((accept,reject)=>{assert.equal(url.hostname,'www.xiongdoudou.com');const req=httpsRequest(url,{headers:options.headers,signal:options.signal,family:4,lookup:(_name,o,cb)=>o.all?cb(null,[{address,family:4}]):cb(null,address,4)},res=>{const chunks=[];let size=0;res.on('data',b=>{size+=b.length;if(size>16*1024**2+1){res.destroy(Error('RANGE_BODY_TOO_LARGE'));return;}chunks.push(b);});res.once('error',reject);res.once('end',()=>accept(new Response(Buffer.concat(chunks),{status:res.statusCode,headers:res.headers})));});req.once('error',reject);req.end();});
 const mode=process.argv[2];assert.ok([undefined,'--download-only','--verify-only'].includes(mode));
 if(mode!=='--verify-only')for(const asset of candidate.assets){
- const url=new URL(asset.url);assert.equal(url.origin,'https://www.xiongdoudou.com');assert.equal(url.pathname,'/downloads/files/windows-0.1.5-246/'+asset.name);assert.match(asset.sha256,/^[a-f0-9]{64}$/);
+ const url=new URL(asset.url);assert.equal(url.origin,'https://www.xiongdoudou.com');assert.equal(url.pathname,'/downloads/files/windows-0.2.8-263/'+asset.name);assert.match(asset.sha256,/^[a-f0-9]{64}$/);
  const file=await open(join(folder,asset.name),'wx'),stop=new AbortController(),deadline=AbortSignal.timeout(1800000);let completed=0,next=0;const chunk=16*1024**2,parts=Math.ceil(asset.bytes/chunk);
  await file.truncate(asset.bytes);
  const worker=async()=>{while(next<parts){const index=next++,start=index*chunk,end=Math.min(asset.bytes-1,start+chunk-1);let body,useAlternative=false;
@@ -39,5 +39,6 @@ await writeFile(join(base,'receipt.json'),JSON.stringify({clientRelease:candidat
 const run=(args,env={})=>new Promise((accept,reject)=>{const p=spawn(process.execPath,args,{stdio:'inherit',env:{...process.env,...env}});p.once('error',reject);p.once('exit',code=>code===0?accept():reject(Error('CHECK_FAILED:'+args[0]+':'+code)));});
 await run(['scripts/delivery/test-windows-fresh-install.mjs'],{GITHUB_SHA:candidate.clientRelease.sourceCommit,COCUT_RELEASE_BUILD:String(candidate.clientRelease.build)});
 const receipt=JSON.parse(await readFile(join(base,'fresh-install-receipt.json')));assert.equal(receipt.status,'passed');assert.deepEqual(receipt.clientRelease,candidate.clientRelease);
+await run(['motion-installed.mjs',receipt.releaseFeatures.packaging.appRoot,base]);
 await run(['scripts/delivery/test-installed-packaging-mix.mjs',receipt.releaseFeatures.packaging.appRoot,base]);
 console.log(JSON.stringify({status:'passed',clientRelease:candidate.clientRelease,freshInstall:true,overwrite:true,installedPackagingMix:true,publicFeedChanged:false,paidModelCalls:false,realAccount:false}));

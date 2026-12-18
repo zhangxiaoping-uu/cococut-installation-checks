@@ -35,8 +35,8 @@ try{
  console.log(JSON.stringify({stage:'installed-rvm-production',status:'passed',...receipt.rvm}));
  const {chartVideo}=await load('chart-video.mjs'),{machineAdmission}=await load('local-resources.mjs');machineAdmission.memoryAt=Date.now();machineAdmission.sample=()=>({cpu:0,memory:0,available:12*1024**3,total:16*1024**3,pressureLevel:1});
  const chartContext={resources,ffmpeg:bin('ffmpeg'),register:file=>({id:file,url:pathToFileURL(file).href})};
- for(const name of values['rvm-only']?[]:['series-ep5','series-ep6','series-ep7','series-ep8']){
-  const chartRoot=join(workspace,name);await mkdir(chartRoot);const draft=JSON.parse(await readFile(join(resources,'chart-video/examples/chart-presets',name+'.json'),'utf8'));
+ for(const fixture of values['rvm-only']?[]:['data-display/bar-focus','pie/circle-three','attention-display/lollipop','multi-line/dual']){
+  const name=fixture.replaceAll('/','-'),chartRoot=join(workspace,name);await mkdir(chartRoot);const draft=JSON.parse(await readFile(join(resources,'chart-video/examples',fixture+'.json'),'utf8'));
   delete draft.operation;delete draft.workspace;delete draft.request_id;
   await writeFile(join(chartRoot,'request.json'),JSON.stringify(draft));
   const chartTask={id:name,source:{width:draft.output.width,height:draft.output.height},composition:{outputSpec:{...draft.output},revision:0},revision:0};

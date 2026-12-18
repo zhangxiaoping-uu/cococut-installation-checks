@@ -85,7 +85,7 @@ for(let attempt=0;attempt<3;attempt++){
   await page.getByRole('heading',{name:'\u4e3b\u9875',exact:true}).waitFor({timeout:60000});
   assert.ok(await page.getByRole('button',{name:/\u5f00\u59cb\u526a\u8f91/}).count());assert.ok(await page.getByRole('button',{name:/\u5f00\u59cb\u5305\u88c5/}).count());
   assert.equal(await page.locator('#start-video-analysis').count(),1,'NEW_PRODUCT_HOME_ENTRY_REQUIRED');
-  assert.deepEqual(await page.locator('.sidebar nav button').evaluateAll(buttons=>buttons.map(button=>button.id)),['home','video-analysis','cut','packaging']);
+  assert.deepEqual(await page.locator('.sidebar nav button').evaluateAll(buttons=>buttons.map(button=>button.id)),['home','video-analysis','digital-avatar','cut','packaging']);
   assert.equal(await page.locator('#home-packaging-demo').evaluate(video=>video.muted&&video.loop&&video.playsInline),true,'SILENT_LOOPING_HOME_DEMO_REQUIRED');
   await page.screenshot({path:join(base,`fresh-home-${attempt}.png`)});checks.push(attempt===2?'overwrite-reopen-home':attempt?'cold-reopen-home':'clean-install-home');if(attempt===2)nativeUpdateAcceptance.overwrite.reopened=true;console.log(JSON.stringify({stage:checks.at(-1),status:'passed'}));
  }catch(error){console.error(error.stack);console.error(output.slice(-6000));if(page)console.error(await bounded(page.locator('body').innerText(),5000,'DIAGNOSTIC_TIMEOUT').catch(()=>''));throw error;
@@ -111,6 +111,7 @@ for(const [script,args] of [
  ['test-analysis-media-processing.mjs',['--app-root',appRoot]],
  ['test-installed-export-browser.mjs',['--app-root',appRoot,'--output',join(process.cwd(),base,'export-browser-receipt.json')]],
  ['test-installed-packaging-features.mjs',['--app-root',appRoot,'--output',join(process.cwd(),base,'installed-features-receipt.json')]],
+ ['run-packaging-canvas-export-test.mjs',['--app-root',appRoot,'--output',join(process.cwd(),base,'canvas-export-acceptance')]],
  ['run-installed-video-analysis-test.mjs',['--app-root',appRoot,'--output',join(process.cwd(),base,'video-analysis-native-receipt.json')]],
 ]){const result=await exec(process.execPath,[join('scripts/delivery',script),...args],{timeout:480000,maxBuffer:8*1024*1024});console.log(result.stdout);checks.push(script);}
 const recovery=await exec(process.execPath,[join('scripts/delivery/test-installed-login-recovery.mjs'),'--app-root',appRoot,'--output',join(process.cwd(),base,'login-recovery-receipt.json')],{timeout:180000,maxBuffer:4*1024*1024,windowsHide:true});console.log(recovery.stdout);checks.push('installed-login-recovery');

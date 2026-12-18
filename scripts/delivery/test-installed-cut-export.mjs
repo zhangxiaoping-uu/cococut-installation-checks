@@ -21,19 +21,29 @@ for relative in ['site-packages','Lib/site-packages']:
     site=root/'.local/rebuild/portable-python/cut'/relative
     if site.is_dir():sys.path.insert(0,str(site))
 sys.path.insert(0,str(root/'client/products/cut/upstream/src'))
-from talking_video_editor.render.ffmpeg import concat_segments,RenderSegment
+from talking_video_editor.render.ffmpeg import concat_segments,render_timeline,RenderSegment
 from talking_video_editor.models import TimeRange
 original=work/'source.mp4';output=work/'edited.mp4'
 subprocess.run(['ffmpeg','-v','error','-f','lavfi','-i','testsrc2=size=320x180:rate=30','-f','lavfi','-i','sine=frequency=440:sample_rate=48000','-t','2.4','-c:v','libx264','-pix_fmt','yuv420p','-c:a','aac','-shortest',str(original)],check=True,capture_output=True)
 before=hashlib.sha256(original.read_bytes()).hexdigest()
 concat_segments(str(original),str(output),[RenderSegment(TimeRange(start=0.1,end=1.1)),RenderSegment(TimeRange(start=1.3,end=2.3),speed=2)])
+# Exercise the actual pause-v2 renderer as well as legacy concat.
+legacy = json.loads(subprocess.check_output(['ffprobe','-v','error','-show_streams','-show_format','-of','json',str(output)]))
+assert {s['codec_type'] for s in legacy['streams']}=={'audio','video'}
+assert 1.35 <= float(legacy['format']['duration']) <= 1.75
+assert next(s for s in legacy['streams'] if s['codec_type']=='video')['avg_frame_rate']=='30/1'
+subprocess.run(['ffmpeg','-v','error','-i',str(output),'-f','null','-'],check=True,capture_output=True)
+output=work/'timeline.mp4'
+# Force file-based graph loading too, which short CLI-only smoke tests miss.
+timeline=[RenderSegment(TimeRange(start=.1+i*.025,end=.1+(i+1)*.025),1 if i%2==0 else 2) for i in range(80)]
+render_timeline(str(original),str(output),timeline)
 probe=json.loads(subprocess.check_output(['ffprobe','-v','error','-show_streams','-show_format','-of','json',str(output)],text=True))
 assert {s['codec_type'] for s in probe['streams']}=={'audio','video'}
 duration=float(probe['format']['duration']);assert 1.35<=duration<=1.75,duration
 video=next(s for s in probe['streams'] if s['codec_type']=='video');assert video['avg_frame_rate']=='30/1',video['avg_frame_rate']
 subprocess.run(['ffmpeg','-v','error','-i',str(output),'-f','null','-'],check=True,capture_output=True)
 assert before==hashlib.sha256(original.read_bytes()).hexdigest()
-print(json.dumps({'actualInstalledEngine':True,'normalAndSpeedChangedSegments':True,'audioAndVideo':True,'fullyDecoded':True,'duration':duration,'sourceUnchanged':True}))
+print(json.dumps({'actualInstalledEngine':True,'pauseV2':True,'normalAndSpeedChangedSegments':True,'audioAndVideo':True,'fullyDecoded':True,'duration':duration,'sourceUnchanged':True}))
 `;
 try{
  const env={...process.env,PATH:bin+(process.platform==='win32'?';':':')+(process.env.PATH||'')};

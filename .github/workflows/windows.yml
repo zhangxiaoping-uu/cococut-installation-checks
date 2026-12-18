@@ -22,15 +22,17 @@ jobs:
         run: node preflight.mjs
       - name: Download and authenticate immutable candidate
         run: node run.mjs --download-only
+      - run: node node_modules/playwright/cli.js install chromium
       - name: Fresh install, overwrite and local processing
         run: node run.mjs --verify-only
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:
-          name: windows-245-verification
+          name: windows-263-verification
           retention-days: 3
           include-hidden-files: true
           if-no-files-found: warn
           path: |
             .local/rebuild/windows-96/*.json
+            .local/rebuild/windows-96/canvas-export-acceptance/receipt.json
             .local/rebuild/windows-96/*.png

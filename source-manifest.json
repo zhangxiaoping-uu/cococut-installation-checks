@@ -1,6 +1,6 @@
 {
   "purpose": "synthetic-installed-client-acceptance-only",
-  "productSourceCommit": "7e50ed190fcd15f5a305b2e383329444ac027094",
+  "productSourceCommit": "e76ff167e807f6c42ee7449f766f95e051e8d882",
   "files": [
     {
       "path": "client/platform/client-release.mjs",
@@ -74,8 +74,8 @@
     },
     {
       "path": "scripts/delivery/test-browser-render-profile.mjs",
-      "bytes": 5139,
-      "sha256": "4bfbf8f461de945de8ce061a50ce39c28dcb571a0ec65bec8a508b8cecb5dc46"
+      "bytes": 5186,
+      "sha256": "acebba5b956f7489a3b7df8444da9dd67e1ba3577f9631a8141a37ed6a31316e"
     },
     {
       "path": "scripts/delivery/test-cut-runtime.mjs",
@@ -89,8 +89,8 @@
     },
     {
       "path": "scripts/delivery/test-installed-cut-export.mjs",
-      "bytes": 3576,
-      "sha256": "47d61fe8a6fb055b655f1cb31eda1ecdd97e86228fed2cc6d9e9a028c2676b52"
+      "bytes": 4395,
+      "sha256": "580b0e5bd86910ff25a0b5bbfb7eb79d1d11d4d778151282ebf868a1665fe655"
     },
     {
       "path": "scripts/delivery/test-installed-export-browser.mjs",
@@ -104,13 +104,13 @@
     },
     {
       "path": "scripts/delivery/test-installed-login-recovery.mjs",
-      "bytes": 7615,
-      "sha256": "ab0c074f7cf9b19f93a582a792f2f33507060d3ae5a1b68a51462d08421ec910"
+      "bytes": 7872,
+      "sha256": "eaf90e3797a0c9200b865afbc12f64655310b88083e8d15c7ab8c5091ff51e20"
     },
     {
       "path": "scripts/delivery/test-installed-packaging-features.mjs",
-      "bytes": 6727,
-      "sha256": "803b633e550de7a7507ac4c51520dc8d2ed238d0d121e24819fa6cfc1ee8a44a"
+      "bytes": 6791,
+      "sha256": "6855173ff8b02e4bd708d1a0f1001f92bea6ff808e1567b2cf90d800b29de6e2"
     },
     {
       "path": "scripts/delivery/test-installed-packaging-mix.mjs",
@@ -164,8 +164,8 @@
     },
     {
       "path": "scripts/delivery/test-windows-fresh-install.mjs",
-      "bytes": 14016,
-      "sha256": "3174e61f4e05acb4a18ec5e15087ec59c2866e3ce0f5821e4dbe00b9fd946cd5"
+      "bytes": 14162,
+      "sha256": "be43a03768d05b26f3e836b14aa8a9c1893b1ab86a5a24e7d6c12e4ff7a63f2a"
     },
     {
       "path": "scripts/delivery/test-windows-packaging-asr.mjs",
@@ -201,6 +201,21 @@
       "path": "scripts/delivery/windows-shell-link-unicode.mjs",
       "bytes": 2762,
       "sha256": "88cd289931bd9bdb6eb6459cf25aadadf16514c17c89d562ad8566887b3897b5"
+    },
+    {
+      "path": "client/tests/native-packaging-canvas-export.mjs",
+      "bytes": 13812,
+      "sha256": "71f52ff63b1628b07fa1f43115bd45fde20ec40c6c82965afca25a3b4ea7e2c1"
+    },
+    {
+      "path": "client/tests/native-reference-motion.mjs",
+      "bytes": 5651,
+      "sha256": "775cd87f2077282147a7d5b9d6a8e9839caff1bd4e2c34713a5616a7c8dfea0b"
+    },
+    {
+      "path": "scripts/delivery/run-packaging-canvas-export-test.mjs",
+      "bytes": 3936,
+      "sha256": "34a61d3b82b01a37293c8b6554625fcaff14b0f134106562eb9c6300018587a4"
     }
   ],
   "testSourceCommit": "0854b994a9e1ce5e41e3a07528383866acdca94a"

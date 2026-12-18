@@ -41,7 +41,10 @@ try{
  await application.evaluate(({dialog})=>{globalThis.loginRecoveryConfirmations=[];dialog.showMessageBox=async(_parent,options)=>{globalThis.loginRecoveryConfirmations.push({title:options.title,cancelId:options.cancelId,detail:options.detail});return {response:1};};});
  await page.locator('#account-recover').click();await page.waitForFunction(()=>!document.querySelector('#account-recover').disabled);assert.deepEqual(await readFile(vault),broken);assert.equal((await page.evaluate(()=>window.desktopShell.account('read'))).loginRecoveryRequired,true);
  await application.evaluate(({dialog})=>{dialog.showMessageBox=async(_parent,options)=>{globalThis.loginRecoveryConfirmations.push({title:options.title,cancelId:options.cancelId,detail:options.detail});return {response:0};};});
- await page.locator('#account-recover').click();await waitAccount(view=>!view.loginRecoveryRequired,30000);
+ await page.locator('#account-recover').click();// Recovery clears the vault flag before the renderer starts the login IPC.
+ // Wait for that second step instead of treating its brief signed-out state
+ // as a failed authorization attempt on a slower native Windows renderer.
+ await waitAccount(view=>!view.loginRecoveryRequired&&view.status==='signing-in',30000);
  // Native authorization may load the public first-party page; never send SMS.
  for(let n=0;n<40;n++){const loaded=await application.evaluate(({BrowserWindow},origin)=>BrowserWindow.getAllWindows().some(window=>window.isVisible()&&window.webContents.getURL().startsWith(origin+'/')),deployment.account.authorizationOrigins[0]);if(loaded){proof.authorizationWindowOpened=true;break;}const state=await page.evaluate(()=>window.desktopShell.account('read'));if(state.status!=='signing-in')break;await new Promise(resolve=>setTimeout(resolve,500));}
  assert.equal(proof.authorizationWindowOpened,true,'FIRST_PARTY_LOGIN_WINDOW_NOT_LOADED');

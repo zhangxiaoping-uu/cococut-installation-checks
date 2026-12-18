@@ -1,0 +1,13 @@
+import {chromium} from 'playwright';
+import {readFile,writeFile,access} from 'node:fs/promises';
+import {join,resolve} from 'node:path';
+import {pathToFileURL} from 'node:url';
+import assert from 'node:assert/strict';
+const root=resolve(process.argv[2]),out=resolve(process.argv[3]),resources=join(root,'.local/rebuild/packaging-resources');
+process.env.CHART_VIDEO_FFMPEG=join(resources,'bin/ffmpeg.exe');
+process.env.CHART_VIDEO_CHROME=chromium.executablePath();
+for (const f of [process.env.CHART_VIDEO_CHROME,process.env.CHART_VIDEO_FFMPEG,join(resources,'reference-motion/editorial.png')])await access(f);
+const fixture=await readFile('client/tests/native-reference-motion.mjs','utf8');
+const source=fixture.replace(/from '([.][.]\/products\/packaging\/[^']+)'/g,(_,path)=>'from '+JSON.stringify(pathToFileURL(resolve(root,'client/tests',path)).href)).replace("fileURLToPath(new URL('../resources/packaging/reference-motion/', import.meta.url))",JSON.stringify(join(resources,'reference-motion')));
+assert(!source.includes('../products/packaging/'));
+const target=join(out,'motion.fixture.mjs');await writeFile(target,source,{flag:'wx'});await import(pathToFileURL(target).href);
