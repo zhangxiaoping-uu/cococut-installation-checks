@@ -164,8 +164,8 @@
     },
     {
       "path": "scripts/delivery/test-windows-fresh-install.mjs",
-      "bytes": 14162,
-      "sha256": "be43a03768d05b26f3e836b14aa8a9c1893b1ab86a5a24e7d6c12e4ff7a63f2a"
+      "bytes": 14172,
+      "sha256": "44a52443b53a764e6631e27931afca2653eef2136909149549c0e7aae0499137"
     },
     {
       "path": "scripts/delivery/test-windows-packaging-asr.mjs",
