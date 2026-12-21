@@ -2,8 +2,8 @@
   "clientRelease": {
     "schemaVersion": 1,
     "version": "0.2.9",
-    "build": 266,
-    "sourceCommit": "92fcb4db0b8dae5c6b190f352a1fbd7c1e61a8e9",
+    "build": 267,
+    "sourceCommit": "4a045d660d9144e747956130f78336ddfbf1030a",
     "platform": "win32",
     "arch": "x64",
     "updateProtocol": 1
@@ -12,37 +12,37 @@
     "descriptor": {
       "schemaVersion": 1,
       "payload": {
-        "url": "https://www.xiongdoudou.com/downloads/files/windows-0.2.9-266/cocut-windows-delivery-0.2.9-x64.nsis.7z",
-        "bytes": 975914557,
-        "sha256": "3cf3d6af9cd363a7e6499dc3756b9d4452f188014862e96f011828deb2aa1015"
+        "url": "https://www.xiongdoudou.com/downloads/files/windows-0.2.9-267/cocut-windows-delivery-0.2.9-x64.nsis.7z",
+        "bytes": 975915163,
+        "sha256": "34a68713575a34a1a3bf459ebef135eafde2df6fc866cc30d54bea8138272127"
       },
       "blockmap": {
-        "url": "https://www.xiongdoudou.com/downloads/files/windows-0.2.9-266/cocut-windows-delivery-0.2.9-x64.nsis.7z.blocks.json.gz",
-        "bytes": 791096,
-        "sha256": "9afede0acd216312143ce8f62a49638f78d2ec2e433bdf8f17e0d99e4415311e"
+        "url": "https://www.xiongdoudou.com/downloads/files/windows-0.2.9-267/cocut-windows-delivery-0.2.9-x64.nsis.7z.blocks.json.gz",
+        "bytes": 791271,
+        "sha256": "9cfa491f857f224894466a56beec56244154bed98afead3e9dc152e565ef5a58"
       }
     },
-    "blocks": 19741,
+    "blocks": 19745,
     "sidecar": "cocut-windows-delivery-0.2.9-x64.nsis.7z.blocks.json.gz"
   },
   "assets": [
     {
-      "name": "CocoCut-0.2.9-x64-266-Online.exe",
-      "url": "https://www.xiongdoudou.com/downloads/files/windows-0.2.9-266/CocoCut-0.2.9-x64-266-Online.exe",
-      "bytes": 689912,
-      "sha256": "c6732c657b38e46fc31da359f45aa074e69390e7c753fb4645fc646cfd06ba18"
+      "name": "CocoCut-0.2.9-x64-267-Online.exe",
+      "url": "https://www.xiongdoudou.com/downloads/files/windows-0.2.9-267/CocoCut-0.2.9-x64-267-Online.exe",
+      "bytes": 689917,
+      "sha256": "174dd7ec471514096a852d22e241e603d5ab4d51a3c072ccbd027a26c22f14c6"
     },
     {
       "name": "cocut-windows-delivery-0.2.9-x64.nsis.7z",
-      "url": "https://www.xiongdoudou.com/downloads/files/windows-0.2.9-266/cocut-windows-delivery-0.2.9-x64.nsis.7z",
-      "bytes": 975914557,
-      "sha256": "3cf3d6af9cd363a7e6499dc3756b9d4452f188014862e96f011828deb2aa1015"
+      "url": "https://www.xiongdoudou.com/downloads/files/windows-0.2.9-267/cocut-windows-delivery-0.2.9-x64.nsis.7z",
+      "bytes": 975915163,
+      "sha256": "34a68713575a34a1a3bf459ebef135eafde2df6fc866cc30d54bea8138272127"
     },
     {
       "name": "cocut-windows-delivery-0.2.9-x64.nsis.7z.blocks.json.gz",
-      "url": "https://www.xiongdoudou.com/downloads/files/windows-0.2.9-266/cocut-windows-delivery-0.2.9-x64.nsis.7z.blocks.json.gz",
-      "bytes": 791096,
-      "sha256": "9afede0acd216312143ce8f62a49638f78d2ec2e433bdf8f17e0d99e4415311e"
+      "url": "https://www.xiongdoudou.com/downloads/files/windows-0.2.9-267/cocut-windows-delivery-0.2.9-x64.nsis.7z.blocks.json.gz",
+      "bytes": 791271,
+      "sha256": "9cfa491f857f224894466a56beec56244154bed98afead3e9dc152e565ef5a58"
     }
   ],
   "verifiedCdnIPv4": [
