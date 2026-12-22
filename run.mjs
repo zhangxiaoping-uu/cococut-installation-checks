@@ -15,7 +15,7 @@ const cdnAddresses=candidate.verifiedCdnIPv4||[];assert.ok(cdnAddresses.length<=
 const directCdn=(url,options,address)=>new Promise((accept,reject)=>{assert.equal(url.hostname,'www.xiongdoudou.com');const req=httpsRequest(url,{headers:options.headers,signal:options.signal,family:4,lookup:(_name,o,cb)=>o.all?cb(null,[{address,family:4}]):cb(null,address,4)},res=>{const chunks=[];let size=0;res.on('data',b=>{size+=b.length;if(size>16*1024**2+1){res.destroy(Error('RANGE_BODY_TOO_LARGE'));return;}chunks.push(b);});res.once('error',reject);res.once('end',()=>accept(new Response(Buffer.concat(chunks),{status:res.statusCode,headers:res.headers})));});req.once('error',reject);req.end();});
 const mode=process.argv[2];assert.ok([undefined,'--download-only','--verify-only'].includes(mode));
 if(mode!=='--verify-only')for(const asset of candidate.assets){
- const url=new URL(asset.url);assert.equal(url.origin,'https://www.xiongdoudou.com');assert.equal(url.pathname,'/downloads/files/windows-0.2.9-268/'+asset.name);assert.match(asset.sha256,/^[a-f0-9]{64}$/);
+ const url=new URL(asset.url);assert.equal(url.origin,'https://www.xiongdoudou.com');assert.equal(url.pathname,'/downloads/files/windows-0.2.10-269/'+asset.name);assert.match(asset.sha256,/^[a-f0-9]{64}$/);
  const file=await open(join(folder,asset.name),'wx'),stop=new AbortController(),deadline=AbortSignal.timeout(1800000);let completed=0,next=0;const chunk=16*1024**2,parts=Math.ceil(asset.bytes/chunk);
  await file.truncate(asset.bytes);
  const worker=async()=>{while(next<parts){const index=next++,start=index*chunk,end=Math.min(asset.bytes-1,start+chunk-1);let body,useAlternative=false;
@@ -39,6 +39,58 @@ await writeFile(join(base,'receipt.json'),JSON.stringify({clientRelease:candidat
 const run=(args,env={})=>new Promise((accept,reject)=>{const p=spawn(process.execPath,args,{stdio:'inherit',env:{...process.env,...env}});p.once('error',reject);p.once('exit',code=>code===0?accept():reject(Error('CHECK_FAILED:'+args[0]+':'+code)));});
 await run(['scripts/delivery/test-windows-fresh-install.mjs'],{GITHUB_SHA:candidate.clientRelease.sourceCommit,COCUT_RELEASE_BUILD:String(candidate.clientRelease.build)});
 const receipt=JSON.parse(await readFile(join(base,'fresh-install-receipt.json')));assert.equal(receipt.status,'passed');assert.deepEqual(receipt.clientRelease,candidate.clientRelease);
+// Exercise the installed public package under the matching Electron version.
+const probe=join(base,'installed-startup.mjs');
+await writeFile(probe,String.raw`import {app,protocol,BrowserWindow,webContents} from 'electron';
+import {mkdtempSync,mkdirSync,writeFileSync,readFileSync} from 'node:fs';
+import {tmpdir} from 'node:os';
+import {join,resolve} from 'node:path';
+import {pathToFileURL} from 'node:url';
+import assert from 'node:assert/strict';
+const base=mkdtempSync(join(tmpdir(),'workspace-acceptance-')),root=resolve(process.argv[2]);
+app.setPath('userData',join(base,'test'));
+app.commandLine.appendSwitch('host-resolver-rules','MAP * ~NOTFOUND');
+protocol.registerSchemesAsPrivileged([{scheme:'studio',privileges:{standard:true,secure:true,supportFetchAPI:true,stream:true,corsEnabled:true}}]);
+app.on('window-all-closed',()=>{});
+setTimeout(()=>app.exit(4),45000).unref();
+app.whenReady().then(async()=>{
+ const {startPackagingProduct}=await import(pathToFileURL(join(root,'client/products/packaging/host/runtime.mjs')));
+ const ownerWindow=new BrowserWindow({show:false}),directory=join(base,'工程 269'),runtimeResources=join(root,'.local/rebuild/packaging-resources');
+ mkdirSync(directory);
+ const start=()=>startPackagingProduct({ownerWindow,directory,root,workspaceKey:'7'.repeat(64),rendererDirectory:join(root,'.local/rebuild/packaging-ui'),runtimeResources,binaryDirectory:join(runtimeResources,'bin'),agentConnection:{origin:'https://offline.invalid',authorization:'Bearer synthetic'}});
+ const store=join(directory,'projects.json');
+ writeFileSync(store,'{');
+ await assert.rejects(start(),SyntaxError);
+ assert.equal(readFileSync(store,'utf8'),'{');
+ writeFileSync(store,'{"tasks":[],"files":{},"settings":{}}');
+ let checks=0;
+ globalThis.fetch=async url=>{
+   assert.ok(url.endsWith('/capabilities'));
+   checks++;
+   return Response.json({code:'ACCOUNT_PRODUCT_UNAVAILABLE'},{status:401});
+ };
+ for(let n=0;n<2;n++){
+   const p=await start();
+   for(let i=0;i<50;i++){
+     if(await p.view.webContents.executeJavaScript("document.body.innerText.trim().length > 10"))break;
+     await new Promise(done=>setTimeout(done,150));
+   }
+   assert.ok(await p.view.webContents.executeJavaScript("document.body.innerText.trim().length > 10"));
+   assert.equal(p.view.webContents.getURL(),'studio://app/index.html');
+   await p.stop();
+ }
+ assert.ok(checks>=2);
+ assert.equal(JSON.parse(readFileSync(store)).tasks.length,0);
+ console.log('PASS installed packaging startup recovery, offline view and reopen');
+ ownerWindow.destroy();app.exit(0);
+}).catch(error=>{console.error(error);app.exit(1);});
+`);
+const {default:electron}=await import('electron');
+await new Promise((ok,fail)=>{
+ const child=spawn(electron,[probe,resolve(receipt.releaseFeatures.packaging.appRoot)],{stdio:'inherit'});
+ child.once('error',fail);
+ child.once('exit',code=>code===0?ok():fail(Error('Installed workspace startup failed '+code)));
+});
 await run(['motion-installed.mjs',receipt.releaseFeatures.packaging.appRoot,base]);
 await run(['scripts/delivery/test-installed-packaging-mix.mjs',receipt.releaseFeatures.packaging.appRoot,base]);
 console.log(JSON.stringify({status:'passed',clientRelease:candidate.clientRelease,freshInstall:true,overwrite:true,installedPackagingMix:true,publicFeedChanged:false,paidModelCalls:false,realAccount:false}));
