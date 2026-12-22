@@ -138,16 +138,38 @@ async function exerciseDrag(fixture){
   const inspect=()=>query(`(()=>{const el=document.querySelector('[data-canvas-id="tile"]'),c=el?.closest('.canvas');
    if(!c||document.querySelector('iframe')?.style.visibility!=='visible')return null;
    const o=el.getBoundingClientRect(),b=c.getBoundingClientRect();return {x:o.x,y:o.y,w:o.width,h:o.height,canvasX:b.x,canvasY:b.y,canvasWidth:b.width,canvasHeight:b.height,inspector:!!document.querySelector('.with-inspector')};})()`);
-  const base=await until(inspect);
+  await until(inspect);
   const scene=await until(()=>web.mainFrame.frames.find(f=>f.url.startsWith('studio://scene/')));
   const material=()=>scene.executeJavaScript(`(()=>{const node=document.querySelector('#tile'),root=document.querySelector('#root');if(!node)return null;const a=node.getBoundingClientRect(),b=root.getBoundingClientRect();return {x:(a.left-b.left)/b.width,y:(a.top-b.top)/b.height};})()`);
   const near=(actual,expected,epsilon=.006)=>Math.abs(actual-expected)<epsilon;
-  const pointer=(type,dx,dy)=>web.debugger.sendCommand('Input.dispatchMouseEvent',{type,x:base.x+base.w/2+dx,y:base.y+base.h/2+dy,
+  // Wait for the actual scene, fonts and hit target before sending native input.
+  await query('document.fonts.ready.then(()=>true)');
+  await scene.executeJavaScript('document.fonts.ready.then(()=>true)');
+  let previous,stable=0;
+  const base=await until(async()=>{
+   const v=await inspect(),m=await material();
+   const ready=v&&v.w>0&&v.h>0&&m&&near(m.x,.15)&&near(m.y,.18)&&
+    await query(`!!document.elementFromPoint(${v.x+v.w/2},${v.y+v.h/2})?.closest('[data-canvas-id="tile"]')`);
+   const key=JSON.stringify(v);
+   stable=ready&&key===previous?stable+1:0;previous=key;
+   return stable>=10&&v;
+  });
+  const origin={x:Math.round(base.x+base.w/2),y:Math.round(base.y+base.h/2)};
+  await query(`window.fixtureEvents=[];
+   for(const kind of ['pointerdown','pointermove','pointerup','pointercancel','lostpointercapture','blur']){
+    window.addEventListener(kind,e=>{window.fixtureEvents.push([kind,e.clientX,e.clientY,e.buttons]);},true);
+   }`);
+  await web.debugger.sendCommand('Input.dispatchMouseEvent',{type:'mouseMoved',...origin,button:'none',buttons:0});
+  await new Promise(r=>setTimeout(r,80));
+  const pointer=(type,dx,dy)=>web.debugger.sendCommand('Input.dispatchMouseEvent',{type,x:origin.x+dx,y:origin.y+dy,
    button:type==='mouseMoved'?'none':'left',buttons:type==='mouseReleased'?0:1,clickCount:1});
   await pointer('mousePressed',0,0);
+  await new Promise(r=>setTimeout(r,80));
   for(const [dx,dy] of [[32,27],[11,3],[0,0],[45,29]]){
    await pointer('mouseMoved',dx,dy);
-   const live=await until(async()=>{const v=await inspect(),m=await material();return v&&m&&near(m.x,.15+dx/base.canvasWidth)&&near(m.y,.18+dy/base.canvasHeight)&&v;});
+   const live=await until(async()=>{const v=await inspect(),m=await material();return v&&m&&near(m.x,.15+dx/base.canvasWidth)&&near(m.y,.18+dy/base.canvasHeight)&&v;}).catch(async error=>{
+    throw Error(JSON.stringify({dx,dy,base,view:await inspect(),material:await material(),events:await query('window.fixtureEvents.slice(-12)')}),{cause:error});
+   });
    assert.ok(near(live.x,base.x+dx,1)&&near(live.y,base.y+dy,1),'selection follows in screen pixels');
    assert.ok(near(live.canvasWidth,base.canvasWidth,1)&&near(live.canvasX,base.canvasX,1));
    assert.equal(live.inspector,false);assert.equal(saves.length,0);

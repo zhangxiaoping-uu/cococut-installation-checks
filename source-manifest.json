@@ -204,8 +204,9 @@
     },
     {
       "path": "client/tests/native-packaging-canvas-export.mjs",
-      "bytes": 13812,
-      "sha256": "71f52ff63b1628b07fa1f43115bd45fde20ec40c6c82965afca25a3b4ea7e2c1"
+      "bytes": 15134,
+      "sha256": "bae307943c4f81508185287990dfcd1bf5b71be47a5097a911071b6027197208",
+      "testHarnessChanges": "Wait for fonts, stable scene and hit target, then use integer cursor coordinates and capture synthetic pointer diagnostics."
     },
     {
       "path": "client/tests/native-reference-motion.mjs",
