@@ -15,7 +15,7 @@ const cdnAddresses=candidate.verifiedCdnIPv4||[];assert.ok(cdnAddresses.length<=
 const directCdn=(url,options,address)=>new Promise((accept,reject)=>{assert.equal(url.hostname,'www.xiongdoudou.com');const req=httpsRequest(url,{headers:options.headers,signal:options.signal,family:4,lookup:(_name,o,cb)=>o.all?cb(null,[{address,family:4}]):cb(null,address,4)},res=>{const chunks=[];let size=0;res.on('data',b=>{size+=b.length;if(size>16*1024**2+1){res.destroy(Error('RANGE_BODY_TOO_LARGE'));return;}chunks.push(b);});res.once('error',reject);res.once('end',()=>accept(new Response(Buffer.concat(chunks),{status:res.statusCode,headers:res.headers})));});req.once('error',reject);req.end();});
 const mode=process.argv[2];assert.ok([undefined,'--download-only','--verify-only'].includes(mode));
 if(mode!=='--verify-only')for(const asset of candidate.assets){
- const url=new URL(asset.url);assert.equal(url.origin,'https://www.xiongdoudou.com');assert.equal(url.pathname,'/downloads/files/windows-0.2.11-270/'+asset.name);assert.match(asset.sha256,/^[a-f0-9]{64}$/);
+ const url=new URL(asset.url);assert.equal(url.origin,'https://www.xiongdoudou.com');assert.equal(url.pathname,'/downloads/files/windows-0.2.12-271/'+asset.name);assert.match(asset.sha256,/^[a-f0-9]{64}$/);
  const file=await open(join(folder,asset.name),'wx'),stop=new AbortController(),deadline=AbortSignal.timeout(1800000);let completed=0,next=0;const chunk=16*1024**2,parts=Math.ceil(asset.bytes/chunk);
  await file.truncate(asset.bytes);
  const worker=async()=>{while(next<parts){const index=next++,start=index*chunk,end=Math.min(asset.bytes-1,start+chunk-1);let body,useAlternative=false;
@@ -82,6 +82,20 @@ app.whenReady().then(async()=>{
  assert.ok(checks>=2);
  assert.equal(JSON.parse(readFileSync(store)).tasks.length,0);
  console.log('PASS installed packaging startup recovery, offline view and reopen');
+ const asset=join(root,'client/products/video-analysis/ui/assets/video-default.svg');
+ assert.ok(readFileSync(asset,'utf8').includes('<svg'));
+ const {inspectTrim,renderTrim}=await import(pathToFileURL(join(root,'client/products/digital-avatar/host/trim.mjs')));
+ const {execFileSync}=await import('node:child_process');
+ const ffmpeg=join(runtimeResources,'bin','ffmpeg.exe'),input=join(directory,'测试 样例.mp4'),output=join(directory,'裁剪结果.mp4');
+ execFileSync(ffmpeg,['-nostdin','-v','error','-f','lavfi','-i','color=size=160x120:duration=3:rate=25','-f','lavfi','-i','sine=frequency=400:duration=3','-af',"volume=0:enable='between(t,1,2)'",'-c:v','libx264','-c:a','aac',input]);
+ const bytes=readFileSync(input),result=await inspectTrim(ffmpeg,input);
+ assert.equal(result.silent.length,1);
+ const [left,right]=result.silent[0];
+ assert.ok(Math.abs(right-left-80)<9);
+ const duration=await renderTrim(ffmpeg,input,output,[[0,left],[right,result.duration]]);
+ assert.ok(duration>=209&&duration<=235);
+ assert.deepEqual(readFileSync(input),bytes);
+ console.log('PASS installed 271 trim and offline cover');
  ownerWindow.destroy();app.exit(0);
 }).catch(error=>{console.error(error);app.exit(1);});
 `);
